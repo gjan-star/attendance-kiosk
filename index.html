@@ -42,8 +42,8 @@
   <button id="start-btn" onclick="startNFC()">NFC 스캔 시작 (최초 1회 터치)</button>
 
   <script>
-    // ★ 여기에 Apps Script 웹 앱 URL을 붙여넣으세요 ★
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPVvLPSXvrYleQ4sZwbqwVTLrsGzZNuJQmKrVNp3-tkmG1U4X9psg1itcZJaDuUokJ/exec";
+    // ★ 여기에 복사한 Apps Script 웹 앱 URL(/exec로 끝나는 주소)을 붙여넣으세요 ★
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfdet-hXee-NQPJ1TnKUnXJqiodlO3Zg7xqiLFJ4tr_C1D9yBL1VdlcOYhCDF17Hw3/exec";
     let currentMode = '출근';
 
     function updateClock() {
@@ -84,13 +84,11 @@
           box.innerText = "기록 전송 중...";
 
           try {
-            // CORS 우회를 위해 text/plain으로 JSON 문자열 전송
-            const response = await fetch(SCRIPT_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ uid: uid, mode: currentMode })
-            });
+            // GET 방식으로 쿼리 파라미터 전송 (CORS 차단 방지)
+            const targetUrl = `${SCRIPT_URL}?uid=${encodeURIComponent(uid)}&mode=${encodeURIComponent(currentMode)}`;
+            const response = await fetch(targetUrl);
             const res = await response.json();
+            
             box.innerText = res.message;
             if (res.status === 'ok') speak(res.message);
           } catch (err) {
