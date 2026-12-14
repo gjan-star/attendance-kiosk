@@ -89,7 +89,6 @@
       word-break: keep-all;
     }
 
-    /* 결과 표시 후 대기 화면 복귀 카운트다운 바 */
     .progress-wrap {
       width: 100%;
       height: 8px;
@@ -180,7 +179,6 @@
     let isScanning = false;
     let isProcessing = false;
 
-    // 실시간 시계 업데이트
     function updateClock() {
       const now = new Date();
       const days = ["일", "월", "화", "수", "목", "금", "토"];
@@ -199,7 +197,6 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // 화면 꺼짐 방지 (Wake Lock)
     async function requestWakeLock() {
       try {
         if ("wakeLock" in navigator) {
@@ -208,7 +205,6 @@
       } catch (e) {}
     }
 
-    // 대기 화면으로 복귀
     function setIdleState() {
       if (resetTimer) {
         clearTimeout(resetTimer);
@@ -223,7 +219,6 @@
       progressWrap.classList.remove("active");
     }
 
-    // 결과 화면 표시 후 RESULT_DISPLAY_MS 뒤 자동 대기 복귀
     function showResultAndReset({ stateClass, icon, badge, mainMsg, subMsg }) {
       if (resetTimer) {
         clearTimeout(resetTimer);
@@ -237,11 +232,10 @@
       mainMsgEl.textContent = mainMsg;
       subMsgEl.textContent = subMsg;
 
-      // 카운트다운 게이지 애니메이션 시작
       progressWrap.classList.add("active");
       progressBar.style.transition = "none";
       progressBar.style.transform = "scaleX(1)";
-      void progressBar.offsetWidth; // 리플로우 강제 적용
+      void progressBar.offsetWidth;
       progressBar.style.transition = `transform ${RESULT_DISPLAY_MS}ms linear`;
       progressBar.style.transform = "scaleX(0)";
 
@@ -250,7 +244,6 @@
       }, RESULT_DISPLAY_MS);
     }
 
-    // 음성 안내 (TTS)
     function speak(text) {
       try {
         if ("speechSynthesis" in window) {
@@ -263,7 +256,6 @@
       } catch (e) {}
     }
 
-    // 서버로 UID 전송 및 응답 처리
     async function handleTag(uid) {
       if (isProcessing) return;
       isProcessing = true;
@@ -335,7 +327,6 @@
       }
     }
 
-    // Web NFC 스캔 시작
     async function startNfcScan() {
       if (!("NDEFReader" in window)) {
         showResultAndReset({
