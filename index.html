@@ -161,7 +161,7 @@
 
   <script>
     // ===== 설정 영역 =====
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzfdet-hXee-NQPJ1TnKUnXJqiodlO3Zg7xqiLFJ4tr_C1D9yBL1VdlcOYhCDF17Hw3/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbywolmnfSoms94SUYKikSKkAE4k-OoxKdYUNgYHKYcjMCY7wwcInYY6eSPth0ZFl7va/exec";
     const RESULT_DISPLAY_MS = 4500; // 결과 메시지 화면 유지 시간 (4.5초)
     // =====================
 
@@ -303,7 +303,7 @@
             icon: "⚠️",
             badge: "추가 태그 확인 요청",
             mainMsg: data.message,
-            subMsg: "관리자 텔레그램 승인 후 추가 출근으로 기록됩니다."
+            subMsg: "관리자 승인 후 추가 출근으로 기록됩니다."
           });
         } else if (data.status === "cooldown") {
           showResultAndReset({
