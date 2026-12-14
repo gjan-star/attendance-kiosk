@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>출퇴근 단말기</title>
+  <style>
+    body {
+      margin: 0; background: #121212; color: #ffffff;
+      font-family: 'Malgun Gothic', sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100vh; text-align: center;
+    }
+    #clock { font-size: 3.8rem; font-weight: bold; margin-bottom: 8px; color: #4fc3f7; }
+    #date { font-size: 1.3rem; color: #aaaaaa; margin-bottom: 25px; }
+    .btn-group { display: flex; gap: 15px; margin-bottom: 25px; }
+    button {
+      padding: 15px 30px; font-size: 1.3rem; border: none; border-radius: 12px;
+      cursor: pointer; font-weight: bold;
+    }
+    .active-in { background: #2e7d32; color: white; box-shadow: 0 0 15px #4caf50; }
+    .active-out { background: #c62828; color: white; box-shadow: 0 0 15px #ef5350; }
+    .inactive { background: #333333; color: #888888; }
+    #status-box {
+      width: 82%; max-width: 480px; padding: 25px; border-radius: 16px;
+      background: #1e1e1e; font-size: 1.5rem; min-height: 75px;
+      display: flex; align-items: center; justify-content: center; line-height: 1.4;
+    }
+    #start-btn { margin-top: 20px; background: #1976d2; color: white; font-size: 1.1rem; padding: 12px 24px; }
+  </style>
+</head>
+<body>
+  <div id="date"></div>
+  <div id="clock">00:00:00</div>
+
+  <div class="btn-group">
+    <button id="btn-in" class="active-in" onclick="setMode('출근')">출근 모드</button>
+    <button id="btn-out" class="inactive" onclick="setMode('퇴근')">퇴근 모드</button>
+  </div>
+
+  <div id="status-box">아래 버튼을 눌러 NFC를 활성화하세요</div>
+  <button id="start-btn" onclick="startNFC()">NFC 스캔 시작 (최초 1회 터치)</button>
+
+  <script>
+    // ★ 여기에 Apps Script 웹 앱 URL을 붙여넣으세요 ★
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbye79pRYyljPAt1Sk_medKew9LuDzizRX6j0kzWWRcNtf2sHKTCoOjFP7ko7R2IgCQ/exec";
+    let currentMode = '출근';
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('date').innerText = now.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+      document.getElementById('clock').innerText = now.toTimeString().split(' ')[0];
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btn-in').className = mode === '출근' ? 'active-in' : 'inactive';
+      document.getElementById('btn-out').className = mode === '퇴근' ? 'active-out' : 'inactive';
+    }
+
+    function speak(text) {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function startNFC() {
+      const box = document.getElementById('status-box');
+      if (!('NDEFReader' in window)) {
+        box.innerText = "안드로이드 크롬 브라우저에서만 작동합니다.";
+        return;
+      }
+
+      try {
+        const ndef = new NDEFReader();
+        await ndef.scan();
+        document.getElementById('start-btn').style.display = 'none';
+        box.innerText = "✅ 대기 중 — 카드를 뒷면에 대주세요";
+
+        ndef.onreading = async (event) => {
+          const uid = event.serialNumber;
+          box.innerText = "기록 전송 중...";
+
+          try {
+            // CORS 우회를 위해 text/plain으로 JSON 문자열 전송
+            const response = await fetch(SCRIPT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ uid: uid, mode: currentMode })
+            });
+            const res = await response.json();
+            box.innerText = res.message;
+            if (res.status === 'ok') speak(res.message);
+          } catch (err) {
+            box.innerText = "전송 오류: " + err.message;
+          }
+
+          setTimeout(() => {
+            box.innerText = "✅ 대기 중 — 카드를 뒷면에 대주세요";
+          }, 3000);
+        };
+      } catch (err) {
+        box.innerText = "NFC 권한 오류: " + err;
+      }
+    }
+  </script>
+</body>
+</html>
